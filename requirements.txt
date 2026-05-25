@@ -1,0 +1,11 @@
+# Shared runtime dependencies for the all-in-one router and bundled Python helpers.
+#
+# Some upstream modules can run with fewer packages, but this set covers the
+# validated china-lawyer-analyst helpers and contract-review-pro CSV/query layer.
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+pyyaml>=6.0
+python-dateutil>=2.8.0
+colorlog>=6.7.0
+pandas>=2.0.0

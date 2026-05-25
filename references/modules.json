@@ -1,0 +1,48 @@
+{
+  "suite": "china-legal-all-in-one",
+  "status": "local-repository-bundle",
+  "modules": {
+    "china-lawyer-analyst": {
+      "url": "https://github.com/CSlawyer1985/china-lawyer-analyst",
+      "role": "General PRC legal analysis hub",
+      "runtime": "primary",
+      "notes": "Owns the active case identification, checklist, domain analysis, interpretation indexes, and update helper paths."
+    },
+    "case-type-guide": {
+      "url": "https://github.com/CSlawyer1985/case-type-guide",
+      "role": "Case-type and element-guide upstream source",
+      "runtime": "reference",
+      "notes": "Runtime deduped through china-lawyer-analyst because the latter embeds the case-type database and wrappers."
+    },
+    "contract-review-pro": {
+      "url": "https://github.com/CSlawyer1985/contract-review-pro",
+      "role": "Contract review workflow",
+      "runtime": "primary-for-contract-review",
+      "notes": "Use for contract review, clause risk analysis, and redline/comment strategy."
+    },
+    "excellent-judgment-doc-skill": {
+      "url": "https://github.com/CSlawyer1985/excellent-judgment-doc-skill",
+      "role": "Judgment and litigation writing method",
+      "runtime": "supporting",
+      "notes": "Use for writing and reasoning quality, not as current-law authority."
+    },
+    "claude-for-legal-ZH": {
+      "url": "https://github.com/CSlawyer1985/claude-for-legal-ZH",
+      "role": "Broad Chinese legal agent platform",
+      "runtime": "supporting",
+      "notes": "Use relevant practice-area folders instead of loading the whole repository."
+    },
+    "mineru-converter-skill": {
+      "url": "https://github.com/CSlawyer1985/mineru-converter-skill",
+      "role": "PDF-to-Markdown legal source ingestion",
+      "runtime": "ingestion",
+      "notes": "Use before adding PDF legal sources to a knowledge base."
+    },
+    "wechat-article-exporter": {
+      "url": "https://github.com/CSlawyer1985/wechat-article-exporter",
+      "role": "WeChat legal article export",
+      "runtime": "ingestion",
+      "notes": "Treat exported article content as secondary commentary until independently verified."
+    }
+  }
+}

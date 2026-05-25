@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "china-legal-all-in-one"
+version = "0.1.0"
+description = "Codex skill and future agent workbench for mainland China legal workflows."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "China Legal All-in-One maintainers" }
+]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+]
+dependencies = [
+  "requests>=2.31.0",
+  "beautifulsoup4>=4.12.0",
+  "lxml>=4.9.0",
+  "pyyaml>=6.0",
+  "python-dateutil>=2.8.0",
+  "colorlog>=6.7.0",
+  "pandas>=2.0.0",
+]
+
+[project.scripts]
+china-legal = "china_legal_all_in_one.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

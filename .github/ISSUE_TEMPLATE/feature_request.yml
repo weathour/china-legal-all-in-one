@@ -1,0 +1,36 @@
+name: Feature request
+description: Propose a new capability or workflow.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What legal workflow or developer workflow should this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Describe the desired behavior.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Codex skill
+        - CLI/runtime
+        - Contract review
+        - Litigation/case analysis
+        - Legal-source connector
+        - Documentation
+        - Other
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification and safety
+      description: How should source traceability, current-law verification, and lawyer review be handled?

@@ -1,0 +1,11 @@
+China Legal All-in-One
+
+The MIT License in this repository applies to first-party project files
+maintained by China Legal All-in-One maintainers.
+
+It does not relicense upstream snapshots under source-repos/, external legal
+databases, official legal-source content, commercial legal-source results, or
+user-provided matter files.
+
+See THIRD_PARTY_SOURCES.md and docs/third-party-policy.md before redistributing
+bundled upstream material.

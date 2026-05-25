@@ -1,0 +1,115 @@
+{
+  "schema_version": "0.1",
+  "repository_modes": [
+    "codex-skill",
+    "python-cli",
+    "future-agent-runtime"
+  ],
+  "source_module_setup": {
+    "default_public_release_strategy": "setup-time-fetch",
+    "tracked_source_repos_files": [
+      "source-repos/README.md",
+      "source-repos/.gitkeep"
+    ],
+    "wrapped_commands": [
+      "source-modules status",
+      "source-modules fetch",
+      "source-modules submodule"
+    ]
+  },
+  "planned_source_connectors": {
+    "official-public-sources": {
+      "capability_level": "scaffold",
+      "role": "Prepare manual-verification records for current law and authoritative cases against official public sources.",
+      "wrapped_commands": [
+        "source status",
+        "source search-law",
+        "source get-article",
+        "source verify-citation",
+        "source search-case"
+      ],
+      "examples": [
+        "https://flk.npc.gov.cn/",
+        "https://www.gov.cn/zhengce/xxgk/gjgzk/",
+        "https://www.gov.cn/zhengce/xzfgk/",
+        "https://www.court.gov.cn/",
+        "https://rmfyalk.court.gov.cn/"
+      ],
+      "verification_required": true
+    },
+    "pkulaw-mcp": {
+      "capability_level": "scaffold-optional",
+      "role": "Check optional PKULaw / Beida Fabao MCP or CLI configuration for professional legal retrieval and citation validation when the user supplies credentials.",
+      "wrapped_commands": [
+        "source status --provider pkulaw",
+        "source search-law --provider pkulaw",
+        "source get-article --provider pkulaw",
+        "source verify-citation --provider pkulaw",
+        "source search-case --provider pkulaw"
+      ],
+      "examples": [
+        "https://mcp.pkulaw.com/"
+      ],
+      "verification_required": true
+    }
+  },
+  "modules": {
+    "china-lawyer-analyst": {
+      "capability_level": "runtime",
+      "role": "General PRC legal analysis, case identification, checklist generation, and update checks.",
+      "wrapped_commands": [
+        "identify",
+        "checklist",
+        "update"
+      ],
+      "adapter_status": "wrapped-through-cli",
+      "verification_required": true
+    },
+    "case-type-guide": {
+      "capability_level": "reference",
+      "role": "Upstream case-type provenance and future synchronization source.",
+      "wrapped_commands": [],
+      "adapter_status": "deduped-through-china-lawyer-analyst",
+      "verification_required": true
+    },
+    "contract-review-pro": {
+      "capability_level": "runtime",
+      "role": "Contract review data, risk templates, gate checks, and workflow guidance.",
+      "wrapped_commands": [
+        "contract-types",
+        "contract-guide",
+        "contract-review"
+      ],
+      "adapter_status": "full Markdown review workflow wrapped; Word tracked-changes output remains external-dependency dependent",
+      "verification_required": true
+    },
+    "excellent-judgment-doc-skill": {
+      "capability_level": "context",
+      "role": "Judgment-document method, litigation writing quality, and reasoning guidance.",
+      "wrapped_commands": [],
+      "adapter_status": "context-only",
+      "verification_required": true
+    },
+    "claude-for-legal-ZH": {
+      "capability_level": "context",
+      "role": "Practice-area workflows for commercial, privacy, corporate, employment, IP, litigation, and AI governance.",
+      "wrapped_commands": [],
+      "adapter_status": "context-only; prefer narrow practice-area loading",
+      "verification_required": true
+    },
+    "mineru-converter-skill": {
+      "capability_level": "ingestion",
+      "role": "PDF to Markdown conversion for legal knowledge ingestion.",
+      "wrapped_commands": [],
+      "adapter_status": "external-dependency wrapper pending",
+      "verification_required": true
+    },
+    "wechat-article-exporter": {
+      "capability_level": "ingestion",
+      "role": "WeChat legal article export and secondary commentary ingestion.",
+      "wrapped_commands": [],
+      "adapter_status": "external-service wrapper pending",
+      "verification_required": true
+    }
+  }
+}

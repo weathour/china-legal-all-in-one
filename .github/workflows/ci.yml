@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -e .
+
+      - name: Fetch source modules
+        run: python scripts/setup_sources.py fetch all
+
+      - name: Run unit tests
+        env:
+          PYTHONUTF8: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests
+
+      - name: CLI smoke checks
+        env:
+          PYTHONUTF8: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python scripts/china_legal.py list
+          python scripts/china_legal.py route "equity transfer contract review"
+          python scripts/china_legal.py source-modules status
+          python scripts/china_legal.py source status
+          python scripts/china_legal.py source verify-citation "Civil Code Article 1258"
+          python scripts/china_legal.py capabilities
+          python scripts/china_legal.py doctor

@@ -1,0 +1,4 @@
+interface:
+  display_name: "China Legal All-in-One"
+  short_description: "中国法律全流程分析、审查、文书与知识库编排入口"
+  default_prompt: "Use $china-legal-all-in-one to route and analyze this Chinese legal task across case analysis, contract review, litigation writing, and legal knowledge tools."
