@@ -19,6 +19,15 @@ if str(SRC) not in sys.path:
 import china_legal_all_in_one.cli as router
 
 
+def source_module_has_contents(module: str) -> bool:
+    path = ROOT / "source-repos" / module
+    return path.exists() and any(path.iterdir())
+
+
+def source_module_file(module: str, *parts: str) -> Path:
+    return ROOT / "source-repos" / module / Path(*parts)
+
+
 class RouterTests(unittest.TestCase):
     def test_equity_transfer_contract_routes_to_contract_review(self):
         routes = router.route_text("股权转让合同")
@@ -49,6 +58,13 @@ class RouterTests(unittest.TestCase):
             exit_code = router.cmd_contract_guide(args)
 
         payload = json.loads(output.getvalue())
+        if not source_module_file("contract-review-pro", "data", "contract_types.csv").exists():
+            self.assertEqual(exit_code, 2)
+            self.assertEqual(payload["status"], "error")
+            self.assertEqual(payload["module"], "contract-review-pro")
+            self.assertIn("source-modules fetch contract-review-pro", payload["hint"])
+            return
+
         self.assertEqual(exit_code, 0)
         self.assertEqual(payload["module"], "contract-review-pro")
         self.assertEqual(payload["contract_type"], "股权转让合同")
@@ -118,7 +134,7 @@ class RouterTests(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         self.assertEqual(payload["status"], "ok")
         self.assertIn("china-lawyer-analyst", payload["modules"])
-        self.assertTrue(payload["modules"]["china-lawyer-analyst"]["exists"])
+        self.assertIsInstance(payload["modules"]["china-lawyer-analyst"]["exists"], bool)
 
     def test_source_modules_fetch_dry_run_skips_existing_without_network(self):
         args = argparse.Namespace(
@@ -135,7 +151,8 @@ class RouterTests(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         self.assertEqual(payload["status"], "ok")
         self.assertEqual(payload["mode"], "fetch")
-        self.assertEqual(payload["results"]["china-lawyer-analyst"]["status"], "skipped-existing")
+        expected = "skipped-existing" if source_module_has_contents("china-lawyer-analyst") else "dry-run"
+        self.assertEqual(payload["results"]["china-lawyer-analyst"]["status"], expected)
 
     def test_doctor_reports_repository_warning_without_failing(self):
         args = argparse.Namespace()
@@ -147,7 +164,7 @@ class RouterTests(unittest.TestCase):
         payload = json.loads(output.getvalue())
         self.assertEqual(exit_code, 0)
         self.assertIn(payload["status"], {"ok", "warning"})
-        self.assertTrue(payload["modules"]["china-lawyer-analyst"]["exists"])
+        self.assertIsInstance(payload["modules"]["china-lawyer-analyst"]["exists"], bool)
 
     def test_contract_review_generates_markdown_outputs(self):
         contract_text = (
@@ -178,6 +195,13 @@ class RouterTests(unittest.TestCase):
                 exit_code = router.cmd_contract_review(args)
 
             payload = json.loads(output.getvalue())
+            if not source_module_file("contract-review-pro", "main.py").exists():
+                self.assertEqual(exit_code, 2)
+                self.assertEqual(payload["status"], "error")
+                self.assertEqual(payload["module"], "contract-review-pro")
+                self.assertIn("source-modules fetch contract-review-pro", payload["hint"])
+                return
+
             self.assertEqual(exit_code, 0, output.getvalue())
             self.assertEqual(payload["status"], "ok")
             self.assertEqual(payload["module"], "contract-review-pro")

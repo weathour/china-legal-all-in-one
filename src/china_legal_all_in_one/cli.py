@@ -138,6 +138,32 @@ def module_path(module: str) -> Path:
     return suite_root() / "source-repos" / module
 
 
+def source_module_hint(module: str) -> str:
+    return (
+        f"Install the optional source module with "
+        f"`python scripts/setup_sources.py fetch {module}` or "
+        f"`python scripts/china_legal.py source-modules fetch {module}`."
+    )
+
+
+def source_module_error(module: str, command: str, path: Path | None = None) -> dict:
+    target = path or module_path(module)
+    return {
+        "status": "error",
+        "module": module,
+        "command": command,
+        "path": str(target),
+        "error": "optional source module required for this command is not installed",
+        "hint": source_module_hint(module),
+    }
+
+
+def source_file_error(module: str, command: str, path: Path) -> dict:
+    payload = source_module_error(module, command, path)
+    payload["error"] = "required source module file is missing"
+    return payload
+
+
 def add_python_paths(root: Path) -> None:
     for path in (root, root / "tools"):
         text = str(path)
@@ -163,6 +189,8 @@ def load_capabilities() -> dict:
 
 def read_csv_rows(module: str, *parts: str) -> list[dict]:
     path = module_path(module).joinpath(*parts)
+    if not path.exists():
+        raise FileNotFoundError(str(path))
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         return list(csv.DictReader(handle))
 
@@ -251,6 +279,10 @@ def cmd_paths(args) -> int:
 
 def cmd_identify(args) -> int:
     root = module_path("china-lawyer-analyst")
+    entrypoint = root / "case_identifier.py"
+    if not entrypoint.exists():
+        print_json(source_module_error("china-lawyer-analyst", "identify", entrypoint))
+        return 2
     add_python_paths(root)
     from case_identifier import CaseIdentifier
 
@@ -262,6 +294,10 @@ def cmd_identify(args) -> int:
 
 def cmd_checklist(args) -> int:
     root = module_path("china-lawyer-analyst")
+    entrypoint = root / "checklist_generator.py"
+    if not entrypoint.exists():
+        print_json(source_module_error("china-lawyer-analyst", "checklist", entrypoint))
+        return 2
     add_python_paths(root)
     from checklist_framework import UserRole
     from checklist_generator import ChecklistGenerator
@@ -296,6 +332,10 @@ def cmd_checklist(args) -> int:
 
 def cmd_update(args) -> int:
     root = module_path("china-lawyer-analyst")
+    entrypoint = root / "tools" / "check_update.py"
+    if not entrypoint.exists():
+        print_json(source_module_error("china-lawyer-analyst", "update", entrypoint))
+        return 2
     add_python_paths(root)
     log_buffer = io.StringIO()
     with contextlib.redirect_stdout(log_buffer), contextlib.redirect_stderr(log_buffer):
@@ -310,7 +350,11 @@ def cmd_update(args) -> int:
 
 
 def cmd_contract_types(args) -> int:
-    rows = read_csv_rows("contract-review-pro", "data", "contract_types.csv")
+    try:
+        rows = read_csv_rows("contract-review-pro", "data", "contract_types.csv")
+    except FileNotFoundError as exc:
+        print_json(source_file_error("contract-review-pro", "contract-types", Path(str(exc))))
+        return 2
     print_json(
         {
             "module": "contract-review-pro",
@@ -329,7 +373,11 @@ def cmd_contract_types(args) -> int:
 
 
 def cmd_contract_guide(args) -> int:
-    contract_rows = read_csv_rows("contract-review-pro", "data", "contract_types.csv")
+    try:
+        contract_rows = read_csv_rows("contract-review-pro", "data", "contract_types.csv")
+    except FileNotFoundError as exc:
+        print_json(source_file_error("contract-review-pro", "contract-guide", Path(str(exc))))
+        return 2
     matches = [
         row
         for row in contract_rows
@@ -348,9 +396,13 @@ def cmd_contract_guide(args) -> int:
     selected_type = selected.get("contract_type", "")
     selected_category = selected.get("category", "")
 
-    checklist_rows = read_csv_rows("contract-review-pro", "data", "review_checklists.csv")
-    risk_rows = read_csv_rows("contract-review-pro", "data", "risk_templates.csv")
-    clause_rows = read_csv_rows("contract-review-pro", "data", "clause_standards.csv")
+    try:
+        checklist_rows = read_csv_rows("contract-review-pro", "data", "review_checklists.csv")
+        risk_rows = read_csv_rows("contract-review-pro", "data", "risk_templates.csv")
+        clause_rows = read_csv_rows("contract-review-pro", "data", "clause_standards.csv")
+    except FileNotFoundError as exc:
+        print_json(source_file_error("contract-review-pro", "contract-guide", Path(str(exc))))
+        return 2
 
     checklists = [
         row
@@ -432,9 +484,14 @@ def cmd_contract_review(args) -> int:
         return 2
 
     output_dir = Path(args.output_dir).expanduser() if args.output_dir else Path.cwd() / "contract-review-output"
+    contract_root = module_path("contract-review-pro")
+    entrypoint = contract_root / "main.py"
+    if not entrypoint.exists():
+        print_json(source_module_error("contract-review-pro", "contract-review", entrypoint))
+        return 2
     try:
         result = review_contract(
-            contract_root=module_path("contract-review-pro"),
+            contract_root=contract_root,
             contract_text=contract_text,
             contract_name=contract_name,
             user_context=user_context,
@@ -606,9 +663,11 @@ def cmd_doctor(args) -> int:
         }
         for name, meta in MODULES.items()
     }
-    key_files = {
+    optional_key_files = {
         "case_types_db": module_path("china-lawyer-analyst") / "data" / "case_types.db",
         "contract_types_csv": module_path("contract-review-pro") / "data" / "contract_types.csv",
+    }
+    required_key_files = {
         "capabilities_json": root / "references" / "capabilities.json",
         "third_party_sources": root / "THIRD_PARTY_SOURCES.md",
         "skill_entrypoint": root / "SKILL.md",
@@ -621,18 +680,23 @@ def cmd_doctor(args) -> int:
         for name in ("requests", "bs4", "lxml", "yaml", "dateutil", "colorlog", "pandas")
     ]
     missing_modules = [name for name, check in module_checks.items() if not check["exists"]]
-    missing_files = [name for name, path in key_files.items() if not path.exists()]
+    missing_optional_files = [name for name, path in optional_key_files.items() if not path.exists()]
+    missing_required_files = [name for name, path in required_key_files.items() if not path.exists()]
     missing_dependencies = [item["module"] for item in dependency_checks if not item["ok"]]
     warnings = []
     if not (root / ".git").exists():
         warnings.append("No .git directory found; initialize Git before publishing.")
+    if missing_modules:
+        warnings.append("Optional source modules not installed: " + ", ".join(missing_modules))
+    if missing_optional_files:
+        warnings.append("Optional source module files missing: " + ", ".join(missing_optional_files))
     if not (root / "LICENSE").exists() and not (root / "LICENSE.md").exists():
         warnings.append("No top-level LICENSE found; choose a project license before public release.")
     if missing_dependencies:
         warnings.append("Missing optional/runtime dependencies: " + ", ".join(missing_dependencies))
 
     status = "ok"
-    if missing_modules or missing_files:
+    if missing_required_files:
         status = "error"
     elif warnings:
         status = "warning"
@@ -643,7 +707,16 @@ def cmd_doctor(args) -> int:
             "version": __version__,
             "suite_root": str(root),
             "modules": module_checks,
-            "key_files": {name: {"path": str(path), "exists": path.exists()} for name, path in key_files.items()},
+            "key_files": {
+                **{
+                    name: {"path": str(path), "exists": path.exists(), "required": True}
+                    for name, path in required_key_files.items()
+                },
+                **{
+                    name: {"path": str(path), "exists": path.exists(), "required": False}
+                    for name, path in optional_key_files.items()
+                },
+            },
             "source_connectors": [connector.status() for connector in list_connectors()],
             "dependencies": dependency_checks,
             "warnings": warnings,
