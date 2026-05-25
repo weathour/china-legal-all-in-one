@@ -9,6 +9,32 @@ from pathlib import Path
 from typing import Any
 
 
+def apply_contract_review_compat_patches(contract_root: Path) -> None:
+    """Patch known upstream syntax incompatibilities for Python 3.11."""
+    document_generator = contract_root / "scripts" / "document_generator.py"
+    if not document_generator.exists():
+        return
+
+    text = document_generator.read_text(encoding="utf-8")
+    replacements = {
+        'content += f"- **{risk.get("description", "")}**：{risk.get("impact", "")}\\n"':
+            'content += f"- **{risk.get(\'description\', \'\')}**：{risk.get(\'impact\', \'\')}\\n"',
+        'content += f"### [{level}] {risk.get("description", "")}\\n"':
+            'content += f"### [{level}] {risk.get(\'description\', \'\')}\\n"',
+        'content += f"- 法律依据：{risk.get("legal_basis", "待补充")}\\n"':
+            'content += f"- 法律依据：{risk.get(\'legal_basis\', \'待补充\')}\\n"',
+        'content += f"- 修改建议：{risk.get("suggestion", "")}\\n"':
+            'content += f"- 修改建议：{risk.get(\'suggestion\', \'\')}\\n"',
+        'content += f"- 影响分析：{risk.get("impact", "")}\\n\\n"':
+            'content += f"- 影响分析：{risk.get(\'impact\', \'\')}\\n\\n"',
+    }
+    patched = text
+    for old, new in replacements.items():
+        patched = patched.replace(old, new)
+    if patched != text:
+        document_generator.write_text(patched, encoding="utf-8")
+
+
 def review_contract(
     contract_root: Path,
     contract_text: str,
@@ -21,6 +47,8 @@ def review_contract(
     contract_root = contract_root.resolve()
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
+
+    apply_contract_review_compat_patches(contract_root)
 
     contract_root_text = str(contract_root)
     if contract_root_text not in sys.path:
