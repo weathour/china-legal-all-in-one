@@ -178,7 +178,7 @@ class RouterTests(unittest.TestCase):
                 exit_code = router.cmd_contract_review(args)
 
             payload = json.loads(output.getvalue())
-            self.assertEqual(exit_code, 0)
+            self.assertEqual(exit_code, 0, output.getvalue())
             self.assertEqual(payload["status"], "ok")
             self.assertEqual(payload["module"], "contract-review-pro")
             self.assertIn(payload["identified_type"], {"股权转让合同", "未知"})

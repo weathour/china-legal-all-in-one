@@ -27,6 +27,14 @@ def apply_contract_review_compat_patches(contract_root: Path) -> None:
             'content += f"- 修改建议：{risk.get(\'suggestion\', \'\')}\\n"',
         'content += f"- 影响分析：{risk.get("impact", "")}\\n\\n"':
             'content += f"- 影响分析：{risk.get(\'impact\', \'\')}\\n\\n"',
+        "risks_by_level.get('致命风险', [])|length":
+            "len(risks_by_level.get('致命风险', []))",
+        "risks_by_level.get('重要风险', [])|length":
+            "len(risks_by_level.get('重要风险', []))",
+        "risks_by_level.get('一般风险', [])|length":
+            "len(risks_by_level.get('一般风险', []))",
+        "risks_by_level.get('轻微瑕疵', [])|length":
+            "len(risks_by_level.get('轻微瑕疵', []))",
     }
     patched = text
     for old, new in replacements.items():
